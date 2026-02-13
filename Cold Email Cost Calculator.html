@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cold Email Cost Calculator</title>
+    <style>
+        :root {
+            --color-bg-primary: #fcfcf9;
+            --color-bg-secondary: #fffffe;
+            --color-text-primary: #13343b;
+            --color-text-secondary: #626c71;
+            --color-accent: #218d8d;
+            --color-accent-hover: #1d747d;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-card-bg: #ffffff;
+            --color-success: #218d8d;
+            --color-warning: #e68161;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-primary: #1f2121;
+                --color-bg-secondary: #262828;
+                --color-text-primary: #f5f5f5;
+                --color-text-secondary: #a7a9a9;
+                --color-accent: #32b8c6;
+                --color-accent-hover: #2da6b2;
+                --color-card-bg: #262828;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-text-primary);
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .input-section {
+            background: var(--color-card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-border);
+        }
+
+        .input-section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--color-accent);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--color-text-primary);
+            font-size: 0.9rem;
+        }
+
+        .label-desc {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            font-weight: 400;
+            margin-top: 0.25rem;
+        }
+
+        input[type="number"] {
+            padding: 0.75rem;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+
+        .form-select {
+            padding: 0.75rem;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            transition: border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+
+        .button {
+            background: var(--color-accent);
+            color: white;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 1rem;
+        }
+
+        .button:hover {
+            background: var(--color-accent-hover);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .platform-card {
+            background: var(--color-card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+        }
+
+        .platform-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--color-accent);
+        }
+
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+
+        .cost-table th,
+        .cost-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .cost-table th {
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .cost-table td {
+            font-size: 0.95rem;
+        }
+
+        .cost-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .total-row {
+            font-weight: 700;
+            font-size: 1.05rem !important;
+            color: var(--color-accent) !important;
+            padding-top: 1rem !important;
+        }
+
+        .comparison-table {
+            background: var(--color-card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            overflow-x: auto;
+        }
+
+        .comparison-table h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--color-text-primary);
+        }
+
+        .comparison-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 0.875rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .comparison-table th {
+            font-weight: 600;
+            background: var(--color-bg-primary);
+        }
+
+        .comparison-table tbody tr:hover {
+            background: var(--color-bg-primary);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .alert-warning {
+            background: rgba(230, 129, 97, 0.1);
+            border: 1px solid var(--color-warning);
+            color: var(--color-text-primary);
+        }
+
+        .alert-info {
+            background: rgba(33, 141, 141, 0.1);
+            border: 1px solid var(--color-success);
+            color: var(--color-text-primary);
+        }
+
+        .metric-badge {
+            display: inline-block;
+            background: var(--color-bg-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--color-border);
+        }
+
+        .assumptions {
+            background: var(--color-card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            margin-bottom: 2rem;
+        }
+
+        .assumptions h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--color-text-primary);
+        }
+
+        .assumptions ul {
+            margin-left: 1.5rem;
+            color: var(--color-text-secondary);
+        }
+
+        .assumptions li {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-table {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cold Email Campaign Cost Calculator</h1>
+        <p class="subtitle">Model one-time and monthly costs for Instantly.ai and Lemlist campaigns</p>
+
+        <div class="input-section">
+            <h2>Campaign Parameters</h2>
+            <form id="costForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>
+                            Number of Companies
+                            <span class="label-desc">Total companies to contact</span>
+                        </label>
+                        <input type="number" id="numCompanies" value="100" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Contacts per Company
+                            <span class="label-desc">Average contacts per company</span>
+                        </label>
+                        <input type="number" id="contactsPerCompany" value="5" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Campaign Days
+                            <span class="label-desc">Days to spread initial sends</span>
+                        </label>
+                        <input type="number" id="campaignDays" value="30" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Follow-ups per Contact
+                            <span class="label-desc">Number of follow-up emails</span>
+                        </label>
+                        <input type="number" id="numFollowups" value="3" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Daily Sends per Inbox
+                            <span class="label-desc">Safe cold emails per inbox/day</span>
+                        </label>
+                        <input type="number" id="dailySends" value="50" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Inboxes per Domain
+                            <span class="label-desc">To protect sender reputation</span>
+                        </label>
+                        <input type="number" id="inboxesPerDomain" value="3" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Instantly.ai Plan
+                            <span class="label-desc">Select your subscription tier</span>
+                        </label>
+                        <select id="instantlyPlan" class="form-select">
+                            <option value="growth">Growth - $47/mo (5k emails)</option>
+                            <option value="hypergrowth">Hypergrowth - $97/mo (100k emails)</option>
+                            <option value="lightspeed">Light Speed - $358/mo (500k emails)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Lemlist Plan
+                            <span class="label-desc">Select your subscription tier</span>
+                        </label>
+                        <select id="lemlistPlan" class="form-select">
+                            <option value="emailpro">Email Pro - $79/mo (3 emails)</option>
+                            <option value="multichannel">Multichannel Expert - $109/mo (5 emails)</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="button">Calculate Costs</button>
+            </form>
+        </div>
+
+        <div class="assumptions">
+            <h3>Fixed Cost Assumptions (Monthly Billing)</h3>
+            <ul>
+                <li><strong>Domain cost:</strong> $15 per domain (one-time, first year registration + privacy)</li>
+                <li><strong>Mailbox cost:</strong> $8.40 per mailbox per month (Google Workspace Business Starter, monthly billing)</li>
+                <li><strong>Instantly.ai Growth:</strong> $47/month (5,000 emails campaign limit, unlimited inboxes/warmup)</li>
+                <li><strong>Instantly.ai Hypergrowth:</strong> $97/month (100,000 emails campaign limit, unlimited inboxes/warmup)</li>
+                <li><strong>Lemlist Email Pro:</strong> $79/month per user (includes 3 sending emails, email warm-up, CRM integrations)</li>
+                <li><strong>Lemlist Multichannel Expert:</strong> $109/month per user (includes 5 sending emails, LinkedIn automation)</li>
+            </ul>
+        </div>
+
+        <div id="results" style="display: none;">
+            <div style="margin-bottom: 2rem;">
+                <h2 style="margin-bottom: 1rem;">Campaign Metrics</h2>
+                <div>
+                    <span class="metric-badge"><strong>Total Contacts:</strong> <span id="totalContacts"></span></span>
+                    <span class="metric-badge"><strong>Total Emails:</strong> <span id="totalEmails"></span></span>
+                    <span class="metric-badge"><strong>Inboxes Needed:</strong> <span id="inboxesNeeded"></span></span>
+                    <span class="metric-badge"><strong>Domains Needed:</strong> <span id="domainsNeeded"></span></span>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <div class="platform-card">
+                    <h3>Instantly.ai</h3>
+                    <table class="cost-table">
+                        <thead>
+                            <tr>
+                                <th>Cost Item</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Domains (one-time)</td>
+                                <td id="instantlyDomains"></td>
+                            </tr>
+                            <tr>
+                                <td>Mailboxes (monthly)</td>
+                                <td id="instantlyMailboxes"></td>
+                            </tr>
+                            <tr>
+                                <td>Platform License (monthly)</td>
+                                <td id="instantlyLicense"></td>
+                            </tr>
+                            <tr>
+                                <td class="total-row">Total One-time</td>
+                                <td class="total-row" id="instantlyOneTime"></td>
+                            </tr>
+                            <tr>
+                                <td class="total-row">Total Monthly</td>
+                                <td class="total-row" id="instantlyMonthly"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="instantlyAlert"></div>
+                </div>
+
+                <div class="platform-card">
+                    <h3>Lemlist</h3>
+                    <table class="cost-table">
+                        <thead>
+                            <tr>
+                                <th>Cost Item</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Domains (one-time)</td>
+                                <td id="lemlistDomains"></td>
+                            </tr>
+                            <tr>
+                                <td>Mailboxes (monthly)</td>
+                                <td id="lemlistMailboxes"></td>
+                            </tr>
+                            <tr>
+                                <td>Platform License (monthly)</td>
+                                <td id="lemlistLicense"></td>
+                            </tr>
+                            <tr>
+                                <td class="total-row">Total One-time</td>
+                                <td class="total-row" id="lemlistOneTime"></td>
+                            </tr>
+                            <tr>
+                                <td class="total-row">Total Monthly</td>
+                                <td class="total-row" id="lemlistMonthly"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="lemlistAlert"></div>
+                </div>
+            </div>
+
+            <div class="comparison-table">
+                <h3>Side-by-Side Comparison</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cost Item</th>
+                            <th>Instantly.ai</th>
+                            <th>Lemlist</th>
+                            <th>Difference</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="comparison-table" style="margin-top: 2rem;">
+                <h3>Sensitivity Analysis (±20% Inboxes)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Inboxes</th>
+                            <th>Instantly.ai Monthly</th>
+                            <th>Lemlist Monthly</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sensitivityBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('costForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateCosts();
+        });
+
+        // Recalculate when plan selection changes
+        document.getElementById('instantlyPlan').addEventListener('change', calculateCosts);
+        document.getElementById('lemlistPlan').addEventListener('change', calculateCosts);
+
+        function calculateCosts() {
+            // Get inputs
+            const numCompanies = parseInt(document.getElementById('numCompanies').value);
+            const contactsPerCompany = parseInt(document.getElementById('contactsPerCompany').value);
+            const campaignDays = parseInt(document.getElementById('campaignDays').value);
+            const numFollowups = parseInt(document.getElementById('numFollowups').value);
+            const dailySends = parseInt(document.getElementById('dailySends').value);
+            const inboxesPerDomain = parseInt(document.getElementById('inboxesPerDomain').value);
+            const instantlyPlanSelection = document.getElementById('instantlyPlan').value;
+            const lemlistPlanSelection = document.getElementById('lemlistPlan').value;
+
+            // Calculate metrics
+            const totalContacts = numCompanies * contactsPerCompany;
+            const totalEmails = totalContacts * (1 + numFollowups);
+            const inboxesNeeded = Math.ceil(totalEmails / (dailySends * campaignDays));
+            const domainsNeeded = Math.ceil(inboxesNeeded / inboxesPerDomain);
+
+            // Display metrics
+            document.getElementById('totalContacts').textContent = totalContacts.toLocaleString();
+            document.getElementById('totalEmails').textContent = totalEmails.toLocaleString();
+            document.getElementById('inboxesNeeded').textContent = inboxesNeeded;
+            document.getElementById('domainsNeeded').textContent = domainsNeeded;
+
+            // Cost calculations (monthly billing)
+            const domainCost = 15;
+            const mailboxCostPerMonth = 8.40;
+            
+            // Plan configurations
+            const instantlyPlans = {
+                growth: { cost: 47, limit: 5000, name: 'Growth' },
+                hypergrowth: { cost: 97, limit: 100000, name: 'Hypergrowth' },
+                lightspeed: { cost: 358, limit: 500000, name: 'Light Speed' }
+            };
+            
+            const lemlistPlans = {
+                emailpro: { cost: 79, includedEmails: 3, name: 'Email Pro' },
+                multichannel: { cost: 109, includedEmails: 5, name: 'Multichannel Expert' }
+            };
+
+            // Instantly.ai calculations
+            const instantlyOneTime = domainsNeeded * domainCost;
+            const instantlyMailboxMonthly = inboxesNeeded * mailboxCostPerMonth;
+            
+            const selectedInstantlyPlan = instantlyPlans[instantlyPlanSelection];
+            const instantlyPlanCost = selectedInstantlyPlan.cost;
+            const instantlyPlanName = `${selectedInstantlyPlan.name} ($${selectedInstantlyPlan.cost})`;
+            
+            const instantlyMonthly = instantlyMailboxMonthly + instantlyPlanCost;
+
+            // Lemlist calculations
+            const lemlistOneTime = domainsNeeded * domainCost;
+            const lemlistMailboxMonthly = inboxesNeeded * mailboxCostPerMonth;
+            
+            const selectedLemlistPlan = lemlistPlans[lemlistPlanSelection];
+            let lemlistPlanCost = selectedLemlistPlan.cost;
+            let lemlistPlanName = `${selectedLemlistPlan.name} ($${selectedLemlistPlan.cost})`;
+            
+            // Check if extra inboxes needed
+            const lemlistExtraInboxes = Math.max(0, inboxesNeeded - selectedLemlistPlan.includedEmails);
+            if (lemlistExtraInboxes > 0) {
+                const extraCost = lemlistExtraInboxes * 9;
+                lemlistPlanCost += extraCost;
+                lemlistPlanName = `${selectedLemlistPlan.name} + ${lemlistExtraInboxes} extra inbox${lemlistExtraInboxes > 1 ? 'es' : ''} ($${selectedLemlistPlan.cost + extraCost})`;
+            }
+            
+            const lemlistMonthly = lemlistMailboxMonthly + lemlistPlanCost;
+
+            // Display Instantly.ai results
+            document.getElementById('instantlyDomains').textContent = `$${instantlyOneTime.toFixed(2)} (${domainsNeeded} × $${domainCost})`;
+            document.getElementById('instantlyMailboxes').textContent = `$${instantlyMailboxMonthly.toFixed(2)} (${inboxesNeeded} × $${mailboxCostPerMonth.toFixed(2)})`;
+            document.getElementById('instantlyLicense').textContent = `$${instantlyPlanCost} (${instantlyPlanName})`;
+            document.getElementById('instantlyOneTime').textContent = `$${instantlyOneTime.toFixed(2)}`;
+            document.getElementById('instantlyMonthly').textContent = `$${instantlyMonthly.toFixed(2)}`;
+
+            // Display Lemlist results
+            document.getElementById('lemlistDomains').textContent = `$${lemlistOneTime.toFixed(2)} (${domainsNeeded} × $${domainCost})`;
+            document.getElementById('lemlistMailboxes').textContent = `$${lemlistMailboxMonthly.toFixed(2)} (${inboxesNeeded} × $${mailboxCostPerMonth.toFixed(2)})`;
+            document.getElementById('lemlistLicense').textContent = `$${lemlistPlanCost.toFixed(2)} (${lemlistPlanName})`;
+            document.getElementById('lemlistOneTime').textContent = `$${lemlistOneTime.toFixed(2)}`;
+            document.getElementById('lemlistMonthly').textContent = `$${lemlistMonthly.toFixed(2)}`;
+
+            // Display alerts
+            displayAlerts(totalEmails, selectedInstantlyPlan, inboxesNeeded, selectedLemlistPlan, lemlistExtraInboxes);
+
+            // Generate comparison table
+            generateComparisonTable(instantlyOneTime, instantlyMonthly, instantlyMailboxMonthly, instantlyPlanCost,
+                                  lemlistOneTime, lemlistMonthly, lemlistMailboxMonthly, lemlistPlanCost);
+
+            // Generate sensitivity analysis
+            generateSensitivityAnalysis(inboxesNeeded, instantlyPlanCost, selectedLemlistPlan);
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayAlerts(totalVolume, instantlyPlan, inboxesNeeded, lemlistPlan, lemlistExtraInboxes) {
+            let instantlyAlertHTML = '';
+            let lemlistAlertHTML = '';
+
+            // Check if selected Instantly plan can handle the volume
+            if (totalVolume > instantlyPlan.limit) {
+                instantlyAlertHTML = `<div class="alert alert-warning">
+                    <strong>⚠️ Volume Exceeds Plan Limit:</strong> Your campaign requires ${totalVolume.toLocaleString()} emails, 
+                    but ${instantlyPlan.name} plan supports up to ${instantlyPlan.limit.toLocaleString()} emails. 
+                    Please select a higher tier plan or reduce campaign volume.
+                </div>`;
+            } else {
+                const utilizationPercent = ((totalVolume / instantlyPlan.limit) * 100).toFixed(1);
+                instantlyAlertHTML = `<div class="alert alert-info">
+                    <strong>✓ Plan Capacity:</strong> ${instantlyPlan.name} plan supports ${instantlyPlan.limit.toLocaleString()} emails. 
+                    Your campaign needs ${totalVolume.toLocaleString()} emails (${utilizationPercent}% utilization).
+                </div>`;
+            }
+
+            // Check Lemlist inbox requirements
+            if (lemlistExtraInboxes > 0) {
+                lemlistAlertHTML = `<div class="alert alert-warning">
+                    <strong>⚠️ Additional Inboxes Required:</strong> ${lemlistPlan.name} includes ${lemlistPlan.includedEmails} sending emails. 
+                    You need ${inboxesNeeded} total (${lemlistExtraInboxes} extra inbox${lemlistExtraInboxes > 1 ? 'es' : ''} at $9/month each = $${(lemlistExtraInboxes * 9).toFixed(2)}/month).
+                </div>`;
+            } else {
+                lemlistAlertHTML = `<div class="alert alert-info">
+                    <strong>✓ Plan Capacity:</strong> ${lemlistPlan.name} includes ${lemlistPlan.includedEmails} sending emails. 
+                    Your campaign needs ${inboxesNeeded} inbox${inboxesNeeded > 1 ? 'es' : ''} (covered by plan).
+                </div>`;
+            }
+
+            document.getElementById('instantlyAlert').innerHTML = instantlyAlertHTML;
+            document.getElementById('lemlistAlert').innerHTML = lemlistAlertHTML;
+        }
+
+        function generateComparisonTable(instantlyOneTime, instantlyMonthly, instantlyMailbox, instantlyLicense,
+                                        lemlistOneTime, lemlistMonthly, lemlistMailbox, lemlistLicense) {
+            const tbody = document.getElementById('comparisonBody');
+            
+            const rows = [
+                {
+                    item: 'Domains (one-time)',
+                    instantly: `$${instantlyOneTime.toFixed(2)}`,
+                    lemlist: `$${lemlistOneTime.toFixed(2)}`,
+                    diff: instantlyOneTime === lemlistOneTime ? 'Same' : `$${Math.abs(instantlyOneTime - lemlistOneTime).toFixed(2)}`
+                },
+                {
+                    item: 'Mailboxes (monthly)',
+                    instantly: `$${instantlyMailbox.toFixed(2)}`,
+                    lemlist: `$${lemlistMailbox.toFixed(2)}`,
+                    diff: 'Same'
+                },
+                {
+                    item: 'Platform License (monthly)',
+                    instantly: `$${instantlyLicense.toFixed(2)}`,
+                    lemlist: `$${lemlistLicense.toFixed(2)}`,
+                    diff: `$${Math.abs(instantlyLicense - lemlistLicense).toFixed(2)} ${lemlistLicense > instantlyLicense ? '(Lemlist more)' : '(Instantly more)'}`
+                },
+                {
+                    item: 'Total One-time',
+                    instantly: `$${instantlyOneTime.toFixed(2)}`,
+                    lemlist: `$${lemlistOneTime.toFixed(2)}`,
+                    diff: 'Same'
+                },
+                {
+                    item: 'Total Monthly',
+                    instantly: `$${instantlyMonthly.toFixed(2)}`,
+                    lemlist: `$${lemlistMonthly.toFixed(2)}`,
+                    diff: `$${Math.abs(instantlyMonthly - lemlistMonthly).toFixed(2)} ${lemlistMonthly > instantlyMonthly ? '(Lemlist more)' : '(Instantly more)'}`
+                }
+            ];
+
+            tbody.innerHTML = rows.map(row => `
+                <tr>
+                    <td><strong>${row.item}</strong></td>
+                    <td>${row.instantly}</td>
+                    <td>${row.lemlist}</td>
+                    <td>${row.diff}</td>
+                </tr>
+            `).join('');
+        }
+
+        function generateSensitivityAnalysis(baseInboxes, instantlyLicense, lemlistPlan) {
+            const tbody = document.getElementById('sensitivityBody');
+            const mailboxCost = 8.40;
+
+            const scenarios = [
+                { label: '-20% inboxes', multiplier: 0.8 },
+                { label: 'Base scenario', multiplier: 1.0 },
+                { label: '+20% inboxes', multiplier: 1.2 }
+            ];
+
+            tbody.innerHTML = scenarios.map(scenario => {
+                const inboxes = Math.ceil(baseInboxes * scenario.multiplier);
+                const mailboxMonthly = inboxes * mailboxCost;
+                const instantlyTotal = mailboxMonthly + instantlyLicense;
+                
+                // Calculate Lemlist cost based on inboxes
+                const extraInboxes = Math.max(0, inboxes - lemlistPlan.includedEmails);
+                const lemlistPlanCost = lemlistPlan.cost + (extraInboxes * 9);
+                const lemlistTotal = mailboxMonthly + lemlistPlanCost;
+
+                return `
+                    <tr>
+                        <td><strong>${scenario.label}</strong></td>
+                        <td>${inboxes} inboxes</td>
+                        <td>$${instantlyTotal.toFixed(2)}</td>
+                        <td>$${lemlistTotal.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Calculate on page load with default values
+        window.addEventListener('load', calculateCosts);
+    </script>
+</body>
+</html>

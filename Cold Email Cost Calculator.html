@@ -100,7 +100,7 @@
             margin-top: 0.25rem;
         }
 
-        input[type="number"] {
+        input[type="number"], select {
             padding: 0.75rem;
             border: 1px solid var(--color-border);
             border-radius: 8px;
@@ -110,23 +110,7 @@
             transition: border-color 0.2s;
         }
 
-        input[type="number"]:focus {
-            outline: none;
-            border-color: var(--color-accent);
-        }
-
-        .form-select {
-            padding: 0.75rem;
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
-            font-size: 1rem;
-            background: var(--color-bg-secondary);
-            color: var(--color-text-primary);
-            transition: border-color 0.2s;
-            cursor: pointer;
-        }
-
-        .form-select:focus {
+        input[type="number"]:focus, select:focus {
             outline: none;
             border-color: var(--color-accent);
         }
@@ -292,6 +276,15 @@
             font-size: 0.9rem;
         }
 
+        .wave-info {
+            background: var(--color-bg-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            border: 1px solid var(--color-border);
+        }
+
         @media (max-width: 768px) {
             .results-grid {
                 grid-template-columns: 1fr;
@@ -328,17 +321,17 @@
                     </div>
                     <div class="form-group">
                         <label>
-                            Campaign Days
-                            <span class="label-desc">Days to spread initial sends</span>
+                            Total Campaign Days
+                            <span class="label-desc">Total duration including all follow-up waves</span>
                         </label>
-                        <input type="number" id="campaignDays" value="30" min="1" required>
+                        <input type="number" id="campaignDays" value="45" min="1" required>
                     </div>
                     <div class="form-group">
                         <label>
                             Follow-ups per Contact
                             <span class="label-desc">Number of follow-up emails</span>
                         </label>
-                        <input type="number" id="numFollowups" value="3" min="0" required>
+                        <input type="number" id="numFollowups" value="2" min="0" required>
                     </div>
                     <div class="form-group">
                         <label>
@@ -354,41 +347,45 @@
                         </label>
                         <input type="number" id="inboxesPerDomain" value="3" min="1" required>
                     </div>
-                    <div class="form-group">
-                        <label>
-                            Instantly.ai Plan
-                            <span class="label-desc">Select your subscription tier</span>
-                        </label>
-                        <select id="instantlyPlan" class="form-select">
-                            <option value="growth">Growth - $47/mo (5k emails)</option>
-                            <option value="hypergrowth">Hypergrowth - $97/mo (100k emails)</option>
-                            <option value="lightspeed">Light Speed - $358/mo (500k emails)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>
-                            Lemlist Plan
-                            <span class="label-desc">Select your subscription tier</span>
-                        </label>
-                        <select id="lemlistPlan" class="form-select">
-                            <option value="emailpro">Email Pro - $79/mo (3 emails)</option>
-                            <option value="multichannel">Multichannel Expert - $109/mo (5 emails)</option>
-                        </select>
-                    </div>
                 </div>
                 <button type="submit" class="button">Calculate Costs</button>
             </form>
         </div>
 
+        <div class="input-section">
+            <h2>Platform Selection</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>
+                        Instantly.ai Plan
+                        <span class="label-desc">Select your subscription tier</span>
+                    </label>
+                    <select id="instantlyPlan">
+                        <option value="growth">Growth - $47/mo (5k emails)</option>
+                        <option value="hypergrowth">Hypergrowth - $97/mo (100k emails)</option>
+                        <option value="lightspeed">Light Speed - $358/mo (500k emails)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        Lemlist Plan
+                        <span class="label-desc">Select your subscription tier</span>
+                    </label>
+                    <select id="lemlistPlan">
+                        <option value="emailpro">Email Pro - $79/mo (3 inboxes)</option>
+                        <option value="multichannel">Multichannel Expert - $109/mo (5 inboxes)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
         <div class="assumptions">
-            <h3>Fixed Cost Assumptions (Monthly Billing)</h3>
+            <h3>Fixed Cost Assumptions</h3>
             <ul>
                 <li><strong>Domain cost:</strong> $15 per domain (one-time, first year registration + privacy)</li>
                 <li><strong>Mailbox cost:</strong> $8.40 per mailbox per month (Google Workspace Business Starter, monthly billing)</li>
-                <li><strong>Instantly.ai Growth:</strong> $47/month (5,000 emails campaign limit, unlimited inboxes/warmup)</li>
-                <li><strong>Instantly.ai Hypergrowth:</strong> $97/month (100,000 emails campaign limit, unlimited inboxes/warmup)</li>
-                <li><strong>Lemlist Email Pro:</strong> $79/month per user (includes 3 sending emails, email warm-up, CRM integrations)</li>
-                <li><strong>Lemlist Multichannel Expert:</strong> $109/month per user (includes 5 sending emails, LinkedIn automation)</li>
+                <li><strong>Campaign structure:</strong> Batch-style waves (all contacts get initial, then all get follow-up #1, then all get follow-up #2, etc.)</li>
+                <li><strong>Wave duration:</strong> Each wave takes campaign_days ÷ (1 + num_followups) days</li>
             </ul>
         </div>
 
@@ -401,6 +398,7 @@
                     <span class="metric-badge"><strong>Inboxes Needed:</strong> <span id="inboxesNeeded"></span></span>
                     <span class="metric-badge"><strong>Domains Needed:</strong> <span id="domainsNeeded"></span></span>
                 </div>
+                <div class="wave-info" id="waveInfo"></div>
             </div>
 
             <div class="results-grid">
@@ -428,7 +426,7 @@
                             </tr>
                             <tr>
                                 <td class="total-row">Total One-time</td>
-                                <td class="total-row" id="instantlyOneTime"></td>
+                                <td class="total-row" id ="instantlyOneTime"></td>
                             </tr>
                             <tr>
                                 <td class="total-row">Total Monthly</td>
@@ -515,7 +513,7 @@
             calculateCosts();
         });
 
-        // Recalculate when plan selection changes
+        // Add event listeners for plan dropdowns
         document.getElementById('instantlyPlan').addEventListener('change', calculateCosts);
         document.getElementById('lemlistPlan').addEventListener('change', calculateCosts);
 
@@ -527,8 +525,6 @@
             const numFollowups = parseInt(document.getElementById('numFollowups').value);
             const dailySends = parseInt(document.getElementById('dailySends').value);
             const inboxesPerDomain = parseInt(document.getElementById('inboxesPerDomain').value);
-            const instantlyPlanSelection = document.getElementById('instantlyPlan').value;
-            const lemlistPlanSelection = document.getElementById('lemlistPlan').value;
 
             // Calculate metrics
             const totalContacts = numCompanies * contactsPerCompany;
@@ -536,114 +532,133 @@
             const inboxesNeeded = Math.ceil(totalEmails / (dailySends * campaignDays));
             const domainsNeeded = Math.ceil(inboxesNeeded / inboxesPerDomain);
 
+            // Calculate wave breakdown
+            const totalWaves = 1 + numFollowups;
+            const daysPerWave = Math.ceil(campaignDays / totalWaves);
+            const emailsPerDay = Math.ceil(totalEmails / campaignDays);
+
             // Display metrics
             document.getElementById('totalContacts').textContent = totalContacts.toLocaleString();
             document.getElementById('totalEmails').textContent = totalEmails.toLocaleString();
             document.getElementById('inboxesNeeded').textContent = inboxesNeeded;
             document.getElementById('domainsNeeded').textContent = domainsNeeded;
 
-            // Cost calculations (monthly billing)
+            // Display wave info
+            document.getElementById('waveInfo').innerHTML = `
+                <strong>Campaign Structure:</strong><br>
+                • Total waves: ${totalWaves} (1 initial + ${numFollowups} follow-ups)<br>
+                • Days per wave: ~${daysPerWave} days<br>
+                • Average emails per day: ~${emailsPerDay} emails/day<br>
+                • Utilization: ${((emailsPerDay / (inboxesNeeded * dailySends)) * 100).toFixed(1)}% of inbox capacity
+            `;
+
+            // Cost calculations
             const domainCost = 15;
-            const mailboxCostPerMonth = 8.40;
-            
-            // Plan configurations
+            const mailboxCostPerMonth = 8.4;
+
+            // Get selected plans
+            const instantlyPlanSelect = document.getElementById('instantlyPlan').value;
+            const lemlistPlanSelect = document.getElementById('lemlistPlan').value;
+
+            // Instantly.ai plan details
             const instantlyPlans = {
                 growth: { cost: 47, limit: 5000, name: 'Growth' },
                 hypergrowth: { cost: 97, limit: 100000, name: 'Hypergrowth' },
                 lightspeed: { cost: 358, limit: 500000, name: 'Light Speed' }
             };
-            
+
+            const instantlyPlan = instantlyPlans[instantlyPlanSelect];
+
+            // Lemlist plan details
             const lemlistPlans = {
-                emailpro: { cost: 79, includedEmails: 3, name: 'Email Pro' },
-                multichannel: { cost: 109, includedEmails: 5, name: 'Multichannel Expert' }
+                emailpro: { cost: 79, includedInboxes: 3, name: 'Email Pro', extraInboxCost: 9 },
+                multichannel: { cost: 109, includedInboxes: 5, name: 'Multichannel Expert', extraInboxCost: 9 }
             };
+
+            const lemlistPlan = lemlistPlans[lemlistPlanSelect];
 
             // Instantly.ai calculations
             const instantlyOneTime = domainsNeeded * domainCost;
             const instantlyMailboxMonthly = inboxesNeeded * mailboxCostPerMonth;
-            
-            const selectedInstantlyPlan = instantlyPlans[instantlyPlanSelection];
-            const instantlyPlanCost = selectedInstantlyPlan.cost;
-            const instantlyPlanName = `${selectedInstantlyPlan.name} ($${selectedInstantlyPlan.cost})`;
-            
+            const instantlyPlanCost = instantlyPlan.cost;
             const instantlyMonthly = instantlyMailboxMonthly + instantlyPlanCost;
 
             // Lemlist calculations
             const lemlistOneTime = domainsNeeded * domainCost;
             const lemlistMailboxMonthly = inboxesNeeded * mailboxCostPerMonth;
             
-            const selectedLemlistPlan = lemlistPlans[lemlistPlanSelection];
-            let lemlistPlanCost = selectedLemlistPlan.cost;
-            let lemlistPlanName = `${selectedLemlistPlan.name} ($${selectedLemlistPlan.cost})`;
-            
-            // Check if extra inboxes needed
-            const lemlistExtraInboxes = Math.max(0, inboxesNeeded - selectedLemlistPlan.includedEmails);
-            if (lemlistExtraInboxes > 0) {
-                const extraCost = lemlistExtraInboxes * 9;
-                lemlistPlanCost += extraCost;
-                lemlistPlanName = `${selectedLemlistPlan.name} + ${lemlistExtraInboxes} extra inbox${lemlistExtraInboxes > 1 ? 'es' : ''} ($${selectedLemlistPlan.cost + extraCost})`;
-            }
-            
+            // Calculate extra inbox costs for Lemlist
+            const extraInboxes = Math.max(0, inboxesNeeded - lemlistPlan.includedInboxes);
+            const lemlistExtraInboxCost = extraInboxes * lemlistPlan.extraInboxCost;
+            const lemlistPlanCost = lemlistPlan.cost + lemlistExtraInboxCost;
             const lemlistMonthly = lemlistMailboxMonthly + lemlistPlanCost;
 
             // Display Instantly.ai results
-            document.getElementById('instantlyDomains').textContent = `$${instantlyOneTime.toFixed(2)} (${domainsNeeded} × $${domainCost})`;
-            document.getElementById('instantlyMailboxes').textContent = `$${instantlyMailboxMonthly.toFixed(2)} (${inboxesNeeded} × $${mailboxCostPerMonth.toFixed(2)})`;
-            document.getElementById('instantlyLicense').textContent = `$${instantlyPlanCost} (${instantlyPlanName})`;
-            document.getElementById('instantlyOneTime').textContent = `$${instantlyOneTime.toFixed(2)}`;
+            document.getElementById('instantlyDomains').textContent = `$${instantlyOneTime.toLocaleString()} (${domainsNeeded} × $${domainCost})`;
+            document.getElementById('instantlyMailboxes').textContent = `$${instantlyMailboxMonthly.toFixed(2)} (${inboxesNeeded} × $${mailboxCostPerMonth})`;
+            document.getElementById('instantlyLicense').textContent = `$${instantlyPlanCost} (${instantlyPlan.name})`;
+            document.getElementById('instantlyOneTime').textContent = `$${instantlyOneTime.toLocaleString()}`;
             document.getElementById('instantlyMonthly').textContent = `$${instantlyMonthly.toFixed(2)}`;
 
             // Display Lemlist results
-            document.getElementById('lemlistDomains').textContent = `$${lemlistOneTime.toFixed(2)} (${domainsNeeded} × $${domainCost})`;
-            document.getElementById('lemlistMailboxes').textContent = `$${lemlistMailboxMonthly.toFixed(2)} (${inboxesNeeded} × $${mailboxCostPerMonth.toFixed(2)})`;
-            document.getElementById('lemlistLicense').textContent = `$${lemlistPlanCost.toFixed(2)} (${lemlistPlanName})`;
-            document.getElementById('lemlistOneTime').textContent = `$${lemlistOneTime.toFixed(2)}`;
+            const lemlistLicenseText = extraInboxes > 0 
+                ? `$${lemlistPlanCost} (${lemlistPlan.name} + ${extraInboxes} extra inbox${extraInboxes > 1 ? 'es' : ''} @ $${lemlistPlan.extraInboxCost}/ea)`
+                : `$${lemlistPlanCost} (${lemlistPlan.name})`;
+            
+            document.getElementById('lemlistDomains').textContent = `$${lemlistOneTime.toLocaleString()} (${domainsNeeded} × $${domainCost})`;
+            document.getElementById('lemlistMailboxes').textContent = `$${lemlistMailboxMonthly.toFixed(2)} (${inboxesNeeded} × $${mailboxCostPerMonth})`;
+            document.getElementById('lemlistLicense').textContent = lemlistLicenseText;
+            document.getElementById('lemlistOneTime').textContent = `$${lemlistOneTime.toLocaleString()}`;
             document.getElementById('lemlistMonthly').textContent = `$${lemlistMonthly.toFixed(2)}`;
 
             // Display alerts
-            displayAlerts(totalEmails, selectedInstantlyPlan, inboxesNeeded, selectedLemlistPlan, lemlistExtraInboxes);
+            displayAlerts(totalEmails, instantlyPlan, inboxesNeeded, lemlistPlan, extraInboxes);
 
             // Generate comparison table
-            generateComparisonTable(instantlyOneTime, instantlyMonthly, instantlyMailboxMonthly, instantlyPlanCost,
-                                  lemlistOneTime, lemlistMonthly, lemlistMailboxMonthly, lemlistPlanCost);
+            generateComparisonTable(
+                instantlyOneTime, instantlyMonthly, instantlyMailboxMonthly, instantlyPlanCost,
+                lemlistOneTime, lemlistMonthly, lemlistMailboxMonthly, lemlistPlanCost
+            );
 
             // Generate sensitivity analysis
-            generateSensitivityAnalysis(inboxesNeeded, instantlyPlanCost, selectedLemlistPlan);
+            generateSensitivityAnalysis(inboxesNeeded, instantlyPlanCost, lemlistPlan);
 
             // Show results
             document.getElementById('results').style.display = 'block';
             document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function displayAlerts(totalVolume, instantlyPlan, inboxesNeeded, lemlistPlan, lemlistExtraInboxes) {
+        function displayAlerts(totalVolume, instantlyPlan, inboxesNeeded, lemlistPlan, extraInboxes) {
             let instantlyAlertHTML = '';
             let lemlistAlertHTML = '';
 
-            // Check if selected Instantly plan can handle the volume
+            // Instantly alerts
+            const utilizationPct = (totalVolume / instantlyPlan.limit * 100).toFixed(1);
+            
             if (totalVolume > instantlyPlan.limit) {
                 instantlyAlertHTML = `<div class="alert alert-warning">
-                    <strong>⚠️ Volume Exceeds Plan Limit:</strong> Your campaign requires ${totalVolume.toLocaleString()} emails, 
-                    but ${instantlyPlan.name} plan supports up to ${instantlyPlan.limit.toLocaleString()} emails. 
-                    Please select a higher tier plan or reduce campaign volume.
+                    <strong>⚠️ Plan Exceeded:</strong> Campaign volume (${totalVolume.toLocaleString()} emails) exceeds ${instantlyPlan.name} limit (${instantlyPlan.limit.toLocaleString()}). 
+                    Consider upgrading to a higher tier plan.
+                </div>`;
+            } else if (utilizationPct > 80) {
+                instantlyAlertHTML = `<div class="alert alert-info">
+                    <strong>Plan Utilization:</strong> Using ${utilizationPct}% of ${instantlyPlan.name} capacity (${totalVolume.toLocaleString()} / ${instantlyPlan.limit.toLocaleString()} emails).
                 </div>`;
             } else {
-                const utilizationPercent = ((totalVolume / instantlyPlan.limit) * 100).toFixed(1);
                 instantlyAlertHTML = `<div class="alert alert-info">
-                    <strong>✓ Plan Capacity:</strong> ${instantlyPlan.name} plan supports ${instantlyPlan.limit.toLocaleString()} emails. 
-                    Your campaign needs ${totalVolume.toLocaleString()} emails (${utilizationPercent}% utilization).
+                    <strong>✓ Capacity OK:</strong> ${instantlyPlan.name} plan supports your ${totalVolume.toLocaleString()} emails (${utilizationPct}% utilization).
                 </div>`;
             }
 
-            // Check Lemlist inbox requirements
-            if (lemlistExtraInboxes > 0) {
-                lemlistAlertHTML = `<div class="alert alert-warning">
-                    <strong>⚠️ Additional Inboxes Required:</strong> ${lemlistPlan.name} includes ${lemlistPlan.includedEmails} sending emails. 
-                    You need ${inboxesNeeded} total (${lemlistExtraInboxes} extra inbox${lemlistExtraInboxes > 1 ? 'es' : ''} at $9/month each = $${(lemlistExtraInboxes * 9).toFixed(2)}/month).
+            // Lemlist alerts
+            if (extraInboxes > 0) {
+                lemlistAlertHTML = `<div class="alert alert-info">
+                    <strong>Extra Inboxes:</strong> ${lemlistPlan.name} includes ${lemlistPlan.includedInboxes} sending inboxes. 
+                    You need ${inboxesNeeded} total, so ${extraInboxes} extra inbox${extraInboxes > 1 ? 'es' : ''} added at $${lemlistPlan.extraInboxCost}/month each.
                 </div>`;
             } else {
                 lemlistAlertHTML = `<div class="alert alert-info">
-                    <strong>✓ Plan Capacity:</strong> ${lemlistPlan.name} includes ${lemlistPlan.includedEmails} sending emails. 
-                    Your campaign needs ${inboxesNeeded} inbox${inboxesNeeded > 1 ? 'es' : ''} (covered by plan).
+                    <strong>✓ Inboxes Included:</strong> ${lemlistPlan.name} includes ${lemlistPlan.includedInboxes} sending inboxes, covering your ${inboxesNeeded} needed.
                 </div>`;
             }
 
@@ -658,9 +673,9 @@
             const rows = [
                 {
                     item: 'Domains (one-time)',
-                    instantly: `$${instantlyOneTime.toFixed(2)}`,
-                    lemlist: `$${lemlistOneTime.toFixed(2)}`,
-                    diff: instantlyOneTime === lemlistOneTime ? 'Same' : `$${Math.abs(instantlyOneTime - lemlistOneTime).toFixed(2)}`
+                    instantly: `$${instantlyOneTime}`,
+                    lemlist: `$${lemlistOneTime}`,
+                    diff: instantlyOneTime === lemlistOneTime ? 'Same' : `$${Math.abs(instantlyOneTime - lemlistOneTime)}`
                 },
                 {
                     item: 'Mailboxes (monthly)',
@@ -670,21 +685,21 @@
                 },
                 {
                     item: 'Platform License (monthly)',
-                    instantly: `$${instantlyLicense.toFixed(2)}`,
-                    lemlist: `$${lemlistLicense.toFixed(2)}`,
-                    diff: `$${Math.abs(instantlyLicense - lemlistLicense).toFixed(2)} ${lemlistLicense > instantlyLicense ? '(Lemlist more)' : '(Instantly more)'}`
+                    instantly: `$${instantlyLicense}`,
+                    lemlist: `$${lemlistLicense}`,
+                    diff: `$${Math.abs(lemlistLicense - instantlyLicense).toFixed(2)} ${lemlistLicense > instantlyLicense ? '(Lemlist more)' : '(Instantly more)'}`
                 },
                 {
                     item: 'Total One-time',
-                    instantly: `$${instantlyOneTime.toFixed(2)}`,
-                    lemlist: `$${lemlistOneTime.toFixed(2)}`,
+                    instantly: `$${instantlyOneTime}`,
+                    lemlist: `$${lemlistOneTime}`,
                     diff: 'Same'
                 },
                 {
                     item: 'Total Monthly',
                     instantly: `$${instantlyMonthly.toFixed(2)}`,
                     lemlist: `$${lemlistMonthly.toFixed(2)}`,
-                    diff: `$${Math.abs(instantlyMonthly - lemlistMonthly).toFixed(2)} ${lemlistMonthly > instantlyMonthly ? '(Lemlist more)' : '(Instantly more)'}`
+                    diff: `$${Math.abs(lemlistMonthly - instantlyMonthly).toFixed(2)} ${lemlistMonthly > instantlyMonthly ? '(Lemlist more)' : '(Instantly more)'}`
                 }
             ];
 
@@ -700,7 +715,7 @@
 
         function generateSensitivityAnalysis(baseInboxes, instantlyLicense, lemlistPlan) {
             const tbody = document.getElementById('sensitivityBody');
-            const mailboxCost = 8.40;
+            const mailboxCost = 8.4;
 
             const scenarios = [
                 { label: '-20% inboxes', multiplier: 0.8 },
@@ -711,11 +726,12 @@
             tbody.innerHTML = scenarios.map(scenario => {
                 const inboxes = Math.ceil(baseInboxes * scenario.multiplier);
                 const mailboxMonthly = inboxes * mailboxCost;
-                const instantlyTotal = mailboxMonthly + instantlyLicense;
                 
-                // Calculate Lemlist cost based on inboxes
-                const extraInboxes = Math.max(0, inboxes - lemlistPlan.includedEmails);
-                const lemlistPlanCost = lemlistPlan.cost + (extraInboxes * 9);
+                // Calculate Lemlist cost with extra inboxes
+                const lemlistExtraInboxes = Math.max(0, inboxes - lemlistPlan.includedInboxes);
+                const lemlistPlanCost = lemlistPlan.cost + (lemlistExtraInboxes * lemlistPlan.extraInboxCost);
+                
+                const instantlyTotal = mailboxMonthly + instantlyLicense;
                 const lemlistTotal = mailboxMonthly + lemlistPlanCost;
 
                 return `
@@ -734,3 +750,5 @@
     </script>
 </body>
 </html>
+
+
